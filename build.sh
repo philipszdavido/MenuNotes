@@ -23,10 +23,20 @@ fi
 build_dir="$(mktemp -d "${TMPDIR:-/tmp}/menunotes-build.XXXXXX")"
 trap 'rm -rf "$build_dir"' EXIT
 
+sources=(
+    main.swift
+    Sources/Models/Note.swift
+    Sources/Services/NoteStore.swift
+    Sources/Services/AppleNotesSync.swift
+    Sources/Editor/NotesTextView.swift
+    Sources/Views/RootView.swift
+    Sources/App/AppDelegate.swift
+)
+
 for arch in arm64 x86_64; do
     DEVELOPER_DIR="$developer_dir" xcrun --sdk macosx swiftc \
         -O -target "${arch}-apple-macosx13.0" \
-        main.swift -o "$build_dir/MenuNotes-$arch"
+        "${sources[@]}" -o "$build_dir/MenuNotes-$arch"
 done
 DEVELOPER_DIR="$developer_dir" xcrun lipo -create \
     "$build_dir/MenuNotes-arm64" "$build_dir/MenuNotes-x86_64" -output MenuNotes
