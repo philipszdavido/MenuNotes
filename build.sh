@@ -20,7 +20,17 @@ if [[ ! -f "$developer_dir/Platforms/MacOSX.platform/Developer/usr/lib/swift/hos
     exit 1
 fi
 
-DEVELOPER_DIR="$developer_dir" xcrun --sdk macosx swiftc -O main.swift -o MenuNotes
+build_dir="$(mktemp -d "${TMPDIR:-/tmp}/menunotes-build.XXXXXX")"
+trap 'rm -rf "$build_dir"' EXIT
+
+for arch in arm64 x86_64; do
+    DEVELOPER_DIR="$developer_dir" xcrun --sdk macosx swiftc \
+        -O -target "${arch}-apple-macosx13.0" \
+        main.swift -o "$build_dir/MenuNotes-$arch"
+done
+DEVELOPER_DIR="$developer_dir" xcrun lipo -create \
+    "$build_dir/MenuNotes-arm64" "$build_dir/MenuNotes-x86_64" -output MenuNotes
+
 rm -rf MenuNotes.app
 mkdir -p MenuNotes.app/Contents/MacOS MenuNotes.app/Contents/Resources
 mv MenuNotes MenuNotes.app/Contents/MacOS/
@@ -35,6 +45,9 @@ cat > MenuNotes.app/Contents/Info.plist << 'PLIST'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
+<key>NSAppleEventsUsageDescription</key><string>MenuNotes reads and updates your notes to keep them in sync with Apple Notes.</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 </dict></plist>
 PLIST

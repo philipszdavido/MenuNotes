@@ -1,1 +1,5 @@
 .DS_Store
+/MenuNotes
+/MenuNotes.app/Contents/MacOS/
+/build/
+/dist/
