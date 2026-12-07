@@ -58,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(withTitle: panel.isVisible ? "Hide Notes" : "Show Notes",
                          action: #selector(toggle), keyEquivalent: "").target = self
             menu.addItem(.separator())
+            menu.addItem(withTitle: "About MenuNotes",
+                         action: #selector(showAbout), keyEquivalent: "").target = self
             menu.addItem(withTitle: "Quit MenuNotes",
                          action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             statusItem.menu = menu
@@ -87,6 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem(); main.addItem(appItem)
         let appMenu = NSMenu(); appItem.submenu = appMenu
+        appMenu.addItem(withTitle: "About MenuNotes", action: #selector(showAbout), keyEquivalent: "")
         appMenu.addItem(withTitle: "Quit MenuNotes", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let editItem = NSMenuItem(); main.addItem(editItem)
@@ -99,5 +102,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         NSApp.mainMenu = main
+    }
+
+    @objc private func showAbout() {
+        let alert = NSAlert()
+        alert.messageText = "MenuNotes"
+        alert.informativeText = """
+        Created by Nnamdi Chidume
+
+        Full-stack and mobile developer with more than nine years of experience building modern web and iOS applications.
+        """
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "View GitHub")
+        alert.addButton(withTitle: "Close")
+
+        if alert.runModal() == .alertFirstButtonReturn,
+           let url = URL(string: "https://github.com/philipszdavido") {
+            NSWorkspace.shared.open(url)
+        }
     }
 }

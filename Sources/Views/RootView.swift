@@ -144,6 +144,23 @@ struct RootView: View {
             iconButton("square.and.pencil", help: "New note") { store.newNote() }
             iconButton("minus.circle", help: "Minimize", action: hide)
             Menu {
+                Button("About Nnamdi Chidume") {
+                    let alert = NSAlert()
+                    alert.messageText = "MenuNotes"
+                    alert.informativeText = """
+                    Created by Nnamdi Chidume
+
+                    Full-stack and mobile developer with more than nine years of experience building modern web and iOS applications.
+                    """
+                    alert.alertStyle = .informational
+                    alert.addButton(withTitle: "View GitHub")
+                    alert.addButton(withTitle: "Close")
+
+                    if alert.runModal() == .alertFirstButtonReturn,
+                       let url = URL(string: "https://github.com/philipszdavido") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
                 Button("Quit MenuNotes") { NSApp.terminate(nil) }
             } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden)
