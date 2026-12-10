@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var panel: NotePanel!
     private let store = NoteStore()
+    private var hasPositionedPanel = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupMenu()
@@ -28,10 +29,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // so macOS never yanks you back to the app's "home" Space.
         panel = NotePanel(
             contentRect: NSRect(x: 0, y: 0, width: 700, height: 500),
-            styleMask: [.titled, .nonactivatingPanel, .resizable],
+            styleMask: [.borderless, .nonactivatingPanel, .resizable],
             backing: .buffered, defer: false
         )
-        panel.title = "MenuNotes"
         panel.minSize = NSSize(width: 560, height: 360)
         panel.level = .floating
         panel.isFloatingPanel = true
@@ -73,14 +73,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggle() {
         if panel.isVisible { panel.orderOut(nil); return }
 
-        if let bw = statusItem.button?.window {
+        if !hasPositionedPanel, let bw = statusItem.button?.window {
             let b = bw.frame
             var x = b.midX - panel.frame.width / 2
-            let y = b.minY - panel.frame.height - 4
+            var y = b.minY - panel.frame.height - 4
             if let vis = bw.screen?.visibleFrame {
                 x = min(max(x, vis.minX + 8), vis.maxX - panel.frame.width - 8)
+                y = min(max(y, vis.minY + 8), vis.maxY - panel.frame.height - 8)
             }
             panel.setFrameOrigin(NSPoint(x: x, y: y))
+            hasPositionedPanel = true
         }
         panel.makeKeyAndOrderFront(nil)
     }
@@ -99,7 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         edit.addItem(.separator())
         edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Paste", action: #selector(NotesTextView.pastePlainText(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         NSApp.mainMenu = main
     }

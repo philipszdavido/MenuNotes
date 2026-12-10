@@ -7,7 +7,7 @@ It keeps notes locally and optionally synchronizes them with the Apple Notes app
 ## Features
 
 - Menu bar launcher with no Dock icon
-- Floating, movable notes panel that works across desktop spaces
+- Frameless, movable notes panel that works across desktop spaces
 - Create, edit, search, and delete notes
 - Rich text formatting, headings, lists, checklists, and monospaced text
 - Automatic and manual synchronization with Apple Notes

@@ -111,6 +111,15 @@ final class NotesTextView: NSTextView {
     func toggleUnderline() { toggleAttribute(.underlineStyle) }
     func toggleStrikethrough() { toggleAttribute(.strikethroughStyle) }
 
+    @objc func pastePlainText(_ sender: Any?) {
+        guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else { return }
+        let pastedText = NSAttributedString(
+            string: text,
+            attributes: [.font: Self.bodyFont, .foregroundColor: NSColor.labelColor]
+        )
+        insertText(pastedText, replacementRange: selectedRange())
+    }
+
     // ---- Lists: bulleted, dashed, numbered, checklist ----
 
     static func listStyle() -> NSParagraphStyle {
@@ -310,7 +319,7 @@ final class NotesTextView: NSTextView {
             case "u": toggleUnderline(); return true
             case "c": copy(nil); return true
             case "x": cut(nil); return true
-            case "v": pasteAsPlainText(nil); return true
+            case "v": pastePlainText(nil); return true
             case "a": selectAll(nil); return true
             case "z": undoManager?.undo(); return true
             default: break
